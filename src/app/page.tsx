@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -10,6 +11,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
 import {
   CASE_STUDIES,
@@ -67,13 +69,13 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a
-                href="#contact"
+              <Link
+                href="/#contact"
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:brightness-110"
               >
                 Book a 15-Min Discovery Call
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
               <a
                 href={`mailto:${SITE_CONTACT.email}`}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-5 py-3.5 font-mono text-sm text-slate-200 transition hover:border-slate-500 hover:text-white"
@@ -123,17 +125,26 @@ export default function HomePage() {
 
         {/* Services */}
         <section id="services" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-              // WHAT WE DELIVER
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Full-stack engineering across cloud, security, AI & product.
-            </h2>
-            <p className="mt-3 text-slate-300">
-              Senior-led execution with zero lock-in. Every pipeline, Terraform
-              module, and application lives in your repositories.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
+                {"// WHAT WE DELIVER"}
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Full-stack engineering across cloud, security, AI &amp; product.
+              </h2>
+              <p className="mt-3 text-slate-300">
+                Senior-led execution with zero lock-in. Every pipeline, Terraform
+                module, and application lives in your repositories.
+              </p>
+            </div>
+            <Link
+              href="/services/"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-orange-300 hover:text-orange-200"
+            >
+              Explore deliverables &amp; engagement models
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -196,17 +207,26 @@ export default function HomePage() {
           className="border-y border-slate-800/80 bg-[#080d1a] py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-                // HOW WE WORK
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Discover → Architect → Build & Automate → Run & Scale
-              </h2>
-              <p className="mt-3 text-slate-300">
-                A controlled, milestone-driven model built to move ideas from
-                architecture to reliable production.
-              </p>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
+                  {"// HOW WE WORK"}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Discover → Architect → Build &amp; Automate → Run &amp; Scale
+                </h2>
+                <p className="mt-3 text-slate-300">
+                  A controlled, milestone-driven model built to move ideas from
+                  architecture to reliable production.
+                </p>
+              </div>
+              <Link
+                href="/security/"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-orange-300 hover:text-orange-200"
+              >
+                Inspect DevSecOps &amp; VAPT controls
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -235,7 +255,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-                // PROVEN EXECUTION
+                {"// PROVEN EXECUTION"}
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 Built. Shipped. Running in Production.
@@ -275,7 +295,7 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2 pt-4 border-t border-slate-800/80">
+                <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-800/80 pt-4">
                   {study.stack.map((item) => (
                     <span
                       key={item}
@@ -296,17 +316,26 @@ export default function HomePage() {
           className="border-y border-slate-800/80 bg-[#080d1a] py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-                // THE TECHNOLOGY GROUP
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                One engineering group. Four specialized arms.
-              </h2>
-              <p className="mt-3 text-slate-300">
-                Techiking connects clients directly to the senior engineering
-                bench across ALTechnovations and AITechnovations.
-              </p>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
+                  {"// THE TECHNOLOGY GROUP"}
+                </p>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  One engineering group. Four specialized arms.
+                </h2>
+                <p className="mt-3 text-slate-300">
+                  Techiking connects clients directly to the senior engineering
+                  bench across ALTechnovations and AITechnovations.
+                </p>
+              </div>
+              <Link
+                href="/about/"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-orange-300 hover:text-orange-200"
+              >
+                Leadership &amp; engineering structure
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -347,7 +376,7 @@ export default function HomePage() {
         <section id="faq" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-              // FREQUENTLY ASKED
+              {"// FREQUENTLY ASKED"}
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Quick answers before we talk
@@ -379,7 +408,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-10 max-w-2xl">
               <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-                // LET&apos;S BUILD SOMETHING
+                {"// LET'S BUILD SOMETHING"}
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 Start a conversation with Techiking
@@ -396,55 +425,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-800 bg-[#050811] py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:px-6">
-          <div>
-            <span className="font-semibold text-white">Techiking</span> — Sister
-            &amp; Outbound Brand of{" "}
-            <a
-              href={SITE_CONTACT.parentUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-white underline decoration-orange-400/60 underline-offset-4 hover:text-orange-400"
-            >
-              ALTechnovations
-            </a>
-            .
-          </div>
-          <div className="flex flex-wrap items-center gap-4 font-mono">
-            <a
-              href={`mailto:${SITE_CONTACT.email}`}
-              className="text-orange-300 hover:text-orange-200"
-            >
-              {SITE_CONTACT.email}
-            </a>
-            <a
-              href={SITE_CONTACT.parentUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white"
-            >
-              altechnovations.com
-            </a>
-            <a
-              href={SITE_CONTACT.aiStudioUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white"
-            >
-              aitechnovations.com
-            </a>
-            <a
-              href={SITE_CONTACT.saasUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white"
-            >
-              clyqforge.ai
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

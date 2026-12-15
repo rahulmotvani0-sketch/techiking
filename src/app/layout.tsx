@@ -13,17 +13,30 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Techiking | DevOps, Cloud, DevSecOps, AI & Product Engineering",
+  title: {
+    default: "Techiking | DevOps, Cloud, DevSecOps, AI & Product Engineering",
+    template: "%s | Techiking",
+  },
   description:
     "Techiking is the sister and outbound engineering brand of ALTechnovations. We deliver DevOps, Cloud, DevSecOps, VAPT, AI automation, and full-stack product engineering. Contact hello@techiking.com.",
   metadataBase: new URL("https://techiking.com"),
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "Techiking — Engineering-Grade Cloud, DevSecOps, AI & Software",
     description:
       "Sister brand of ALTechnovations. Ship 3x faster, cut cloud waste 30-50%, and pass every security audit.",
-    url: "https://techiking.com",
+    url: "https://techiking.com/",
     siteName: "Techiking",
+    locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Techiking — DevOps, Cloud, DevSecOps, AI & Product Engineering",
+    description:
+      "Sister & outbound engineering brand of ALTechnovations. Reach us at hello@techiking.com.",
   },
 };
 
