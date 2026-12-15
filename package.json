@@ -1,0 +1,26 @@
+{
+  "name": "techiking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Techiking — Sister & outbound engineering brand of ALTechnovations (DevOps, Cloud, DevSecOps, VAPT, AI & Full-Stack).",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "lucide-react": "^1.46.0",
+    "next": "^16.1.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/node": "^25.0.3",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3"
+  }
+}
