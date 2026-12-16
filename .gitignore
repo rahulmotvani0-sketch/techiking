@@ -4,6 +4,7 @@ out/
 .env
 .env*.local
 tools/zoho-omniroute/drafts/
+tools/zoho-omniroute/history.json
 npm-debug.log*
 *.pptx
 *.pdf

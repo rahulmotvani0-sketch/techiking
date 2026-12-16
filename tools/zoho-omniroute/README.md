@@ -20,6 +20,9 @@ Self-hosted Python 3 CLI (zero extra pip packages) connecting **Zoho Mail India*
 ## Commands
 
 ```bash
+# Start local Web UI at http://127.0.0.1:8787
+python3 tools/zoho-omniroute/web_ui.py
+
 # List available models from OmniRoute
 python3 tools/zoho-omniroute/mail_assistant.py models
 
