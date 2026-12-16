@@ -25,6 +25,7 @@ from email.utils import parseaddr
 from pathlib import Path
 
 DEFAULT_ENV_PATH = Path(__file__).resolve().parent / ".env"
+DRAFTS_DIR = Path(__file__).resolve().parent / "drafts"
 
 TECHIKING_SYSTEM_PROMPT = """You are an engineering outreach assistant for Techiking (https://techiking.com, hello@techiking.com), the sister and outbound engineering brand of ALTechnovations (https://altechnovations.com).
 Core pillars:
@@ -197,6 +198,14 @@ def save_zoho_draft(cfg: dict[str, str], msg: EmailMessage) -> None:
         imap.logout()
 
 
+def save_local_draft(to_email: str, subject: str, body: str) -> Path:
+    DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
+    safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in to_email)[:40]
+    draft_path = DRAFTS_DIR / f"{safe_name}.txt"
+    draft_path.write_text(f"To: {to_email}\nSubject: {subject}\n\n{body}\n", encoding="utf-8")
+    return draft_path
+
+
 def send_zoho_email(cfg: dict[str, str], msg: EmailMessage) -> None:
     if not cfg["zoho_password"]:
         raise RuntimeError("ZOHO_APP_PASSWORD is missing. Set it in tools/zoho-omniroute/.env")
@@ -274,11 +283,37 @@ def cmd_cold_draft(cfg: dict[str, str], to: str, company: str, role: str, pillar
     msg = build_email(cfg["zoho_email"], to, subject, body)
     if send:
         send_zoho_email(cfg, msg)
-        print(f"[SENT] To: {to} | Subject: {subject}")
+        print(f"[SENT via SMTP] To: {to} | Subject: {subject}")
     else:
-        save_zoho_draft(cfg, msg)
-        print(f"[DRAFT SAVED] To: {to} | Subject: {subject}")
+        try:
+            save_zoho_draft(cfg, msg)
+            print(f"[ZOHO DRAFT SAVED] To: {to} | Subject: {subject}")
+        except Exception:  # noqa: BLE001
+            draft_path = save_local_draft(to, subject, body)
+            print(f"[LOCAL DRAFT SAVED] {draft_path} (Zoho Free plan blocks IMAP drafts; pass --send to send via SMTP)")
     print("\n" + body)
+    return 0
+
+
+def cmd_reply_text(cfg: dict[str, str], to: str, subject: str, text: str, file_path: str, send: bool) -> int:
+    source_text = Path(file_path).read_text(encoding="utf-8") if file_path else text
+    if not source_text.strip():
+        raise RuntimeError("Provide --text or --file with the incoming email content.")
+    prompt = (
+        f"Draft a helpful, concise reply from hello@techiking.com to this email.\n"
+        f"Return ONLY the email body text (no subject line).\n\n"
+        f"From: {to}\nSubject: {subject}\n\n{source_text[:3000]}"
+    )
+    reply_body = ask_omniroute(cfg, prompt)
+    reply_subject = subject if subject.lower().startswith("re:") else f"Re: {subject}"
+    msg = build_email(cfg["zoho_email"], to, reply_subject, reply_body)
+    if send:
+        send_zoho_email(cfg, msg)
+        print(f"[SENT via SMTP] To: {to} | Subject: {reply_subject}")
+    else:
+        draft_path = save_local_draft(to, reply_subject, reply_body)
+        print(f"[LOCAL DRAFT SAVED] {draft_path} (pass --send to send via SMTP)")
+    print("\n" + reply_body)
     return 0
 
 
@@ -305,6 +340,13 @@ def main() -> int:
     p_cold.add_argument("--pillar", default="DevOps, Cloud & DevSecOps")
     p_cold.add_argument("--send", action="store_true", help="Send immediately instead of saving draft")
 
+    p_reply = sub.add_parser("reply-text", help="Draft/send AI reply from pasted email text (no IMAP needed)")
+    p_reply.add_argument("--to", required=True)
+    p_reply.add_argument("--subject", required=True)
+    p_reply.add_argument("--text", default="")
+    p_reply.add_argument("--file", default="", help="Path to text file containing incoming email")
+    p_reply.add_argument("--send", action="store_true", help="Send immediately via SMTP")
+
     args = parser.parse_args()
     try:
         if args.command == "models":
@@ -315,6 +357,8 @@ def main() -> int:
             return cmd_draft_replies(cfg, limit=args.limit)
         if args.command == "cold-draft":
             return cmd_cold_draft(cfg, args.to, args.company, args.role, args.pillar, args.send)
+        if args.command == "reply-text":
+            return cmd_reply_text(cfg, args.to, args.subject, args.text, args.file, args.send)
     except Exception as exc:  # noqa: BLE001
         print(f"Error: {exc}", file=sys.stderr)
         return 1

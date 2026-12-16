@@ -3,6 +3,7 @@ node_modules/
 out/
 .env
 .env*.local
+tools/zoho-omniroute/drafts/
 npm-debug.log*
 *.pptx
 *.pdf
