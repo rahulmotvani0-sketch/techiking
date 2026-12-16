@@ -19,6 +19,7 @@ import re
 import smtplib
 import ssl
 import sys
+import time
 import urllib.parse
 import urllib.request
 from email.message import EmailMessage
@@ -394,6 +395,12 @@ def main() -> int:
     p_run.add_argument("--max-send", type=int, default=3, help="Max initial emails sent per hourly run")
     p_run.add_argument("--dry-run", action="store_true", help="Discover & draft only without SMTP send")
 
+    p_daemon = sub.add_parser("daemon", help="Run hourly in a local loop (no crontab needed)")
+    p_daemon.add_argument("--interval", type=int, default=3600, help="Seconds between runs (default 3600)")
+    p_daemon.add_argument("--max-new", type=int, default=4)
+    p_daemon.add_argument("--max-send", type=int, default=3)
+    p_daemon.add_argument("--dry-run", action="store_true")
+
     sub.add_parser("status", help="Show current daily tally and tracker status")
     sub.add_parser("resume", help="Clear SEND_PAUSED lock after admin revalidation")
 
@@ -404,6 +411,21 @@ def main() -> int:
     args = parser.parse_args()
     if args.cmd == "run":
         return cmd_run(max_new=args.max_new, max_send=args.max_send, dry_run=args.dry_run)
+    if args.cmd == "daemon":
+        print(f"Starting Techiking local hourly loop (every {args.interval}s). Press Ctrl+C to stop.")
+        while True:
+            try:
+                cmd_run(max_new=args.max_new, max_send=args.max_send, dry_run=args.dry_run)
+            except KeyboardInterrupt:
+                print("\nStopped.")
+                return 0
+            except Exception as exc:  # noqa: BLE001
+                print(f"[ERROR] Run failed: {exc}", file=sys.stderr)
+            try:
+                time.sleep(args.interval)
+            except KeyboardInterrupt:
+                print("\nStopped.")
+                return 0
     if args.cmd == "status":
         return cmd_status()
     if args.cmd == "resume":

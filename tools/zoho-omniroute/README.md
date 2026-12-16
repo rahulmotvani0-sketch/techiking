@@ -35,8 +35,8 @@ python3 tools/zoho-omniroute/automation.py status
 # Suppress / opt-out an email
 python3 tools/zoho-omniroute/automation.py suppress --email user@company.com --reason "opt-out"
 
-# Hourly cron (runs every hour, never self-disables)
-# 0 * * * * cd /home/rahul/PROJECT'S/techiking && /usr/bin/python3 tools/zoho-omniroute/automation.py run >> tools/zoho-omniroute/cron.log 2>&1
+# Hourly loop (no crontab needed — runs in terminal or background)
+python3 tools/zoho-omniroute/automation.py daemon --interval 3600
 
 # List available models from OmniRoute
 python3 tools/zoho-omniroute/mail_assistant.py models
