@@ -49,7 +49,7 @@ export function ContactForm({ initialService = "", initialRole = "" }: { initial
     setStatus("sending");
     setError("");
     const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT?.trim();
-    const web3formsKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim();
+    const web3formsKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() || "a006155a-341c-493a-ae22-c24f0b11216d";
     const brief = `To: hello@techiking.com\nName: ${fields.firstName.trim()} ${fields.lastName.trim()}\nEmail: ${fields.email.trim()}\nPhone: ${fields.phone.trim() || "N/A"}\nService: ${fields.service}\n\n${fields.message.trim()}`;
     setLastBrief(brief);
     try {
