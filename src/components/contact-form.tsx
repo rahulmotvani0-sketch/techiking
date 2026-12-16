@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, RotateCw, Send } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Copy, RotateCw, Send } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { services } from "@/lib/services";
@@ -19,26 +19,64 @@ export function ContactForm({ initialService = "", initialRole = "" }: { initial
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
+  const [lastBrief, setLastBrief] = useState("");
+  const [copied, setCopied] = useState(false);
 
   function refreshChallenge() { setChallenge({ a: randomDigit(), b: randomDigit(), answer: "" }); }
   function update(name: keyof Fields, value: string) { setFields((current) => ({ ...current, [name]: value })); if (status !== "idle") setStatus("idle"); }
+
+  async function copyBrief() {
+    if (!lastBrief) return;
+    try {
+      await navigator.clipboard.writeText(lastBrief);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
     if (fields.company.trim().length > 0) return;
+    if (!fields.firstName.trim() || !fields.lastName.trim() || !fields.email.trim() || fields.message.trim().length < 10) {
+      setError("Please fill in your name, email, and at least 10 characters in the message.");
+      setStatus("error");
+      return;
+    }
     if (Number(challenge.answer) !== challenge.a + challenge.b) { setStatus("captcha"); return; }
     setStatus("sending");
     setError("");
     const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT?.trim();
+    const web3formsKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim();
+    const brief = `To: hello@techiking.com\nName: ${fields.firstName.trim()} ${fields.lastName.trim()}\nEmail: ${fields.email.trim()}\nPhone: ${fields.phone.trim() || "N/A"}\nService: ${fields.service}\n\n${fields.message.trim()}`;
+    setLastBrief(brief);
     try {
       if (endpoint) {
         const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...fields, role: resolvedRole }) });
         if (!response.ok) throw new Error(`Request failed (${response.status})`);
         setReference(`TK-${Date.now().toString(36).toUpperCase()}`);
+      } else if (web3formsKey) {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: web3formsKey,
+            subject: `[Techiking Inquiry] ${fields.service || "General"} — ${fields.firstName.trim()} ${fields.lastName.trim()}`,
+            from_name: `${fields.firstName.trim()} ${fields.lastName.trim()}`,
+            email: fields.email.trim(),
+            phone: fields.phone.trim() || "N/A",
+            service: fields.service,
+            message: fields.message.trim(),
+          }),
+        });
+        const data = await response.json() as { success?: boolean; message?: string };
+        if (!response.ok || !data.success) throw new Error(data.message || `Request failed (${response.status})`);
+        setReference(`W3F-${Date.now().toString(36).toUpperCase()}`);
       } else {
-        const subject = encodeURIComponent(`[Techiking Inquiry] ${fields.service || "General"} — ${fields.firstName} ${fields.lastName}`.trim());
-        const body = encodeURIComponent(`Name: ${fields.firstName} ${fields.lastName}\nEmail: ${fields.email}\nPhone: ${fields.phone || "N/A"}\nService: ${fields.service}\n\n${fields.message}`);
+        const subject = encodeURIComponent(`[Techiking Inquiry] ${fields.service || "General"} — ${fields.firstName.trim()} ${fields.lastName.trim()}`.trim());
+        const body = encodeURIComponent(brief);
         window.location.href = `mailto:hello@techiking.com?subject=${subject}&body=${body}`;
         setReference(`MAIL-${Date.now().toString(36).toUpperCase()}`);
       }
@@ -51,7 +89,22 @@ export function ContactForm({ initialService = "", initialRole = "" }: { initial
     }
   }
 
-  if (status === "success") return <div className="hud-frame border border-line bg-card p-10 text-center" role="status"><CheckCircle2 size={36} className="mx-auto text-hud" /><h2 className="mt-5 font-display text-xl font-extrabold uppercase text-hi">Message received</h2>{reference && <p className="mt-3 font-mono text-xs tracking-[0.2em] text-ember-soft">REF // {reference}</p>}<p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-body">Your inquiry is saved. We reply within one business day. Next: a 30-minute call with an engineer, then a written plan.</p><button type="button" onClick={() => setStatus("idle")} className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-ember-soft hover:text-ember">Send another →</button></div>;
+  if (status === "success") return (
+    <div className="hud-frame border border-line bg-card p-10 text-center" role="status">
+      <CheckCircle2 size={36} className="mx-auto text-hud" />
+      <h2 className="mt-5 font-display text-xl font-extrabold uppercase text-hi">Message ready</h2>
+      {reference && <p className="mt-3 font-mono text-xs tracking-[0.2em] text-ember-soft">REF // {reference}</p>}
+      <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-body">
+        {reference.startsWith("MAIL-") ? "Your email draft opened for hello@techiking.com. If your mail app did not open, copy the inquiry brief below." : "Your inquiry was sent. We reply within one business day."}
+      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+        <button type="button" onClick={copyBrief} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-raised px-4 py-2 font-mono text-xs uppercase tracking-[0.15em] text-hi hover:border-ember">
+          {copied ? <><Check size={14} className="text-hud" /> Copied</> : <><Copy size={14} /> Copy Inquiry Brief</>}
+        </button>
+        <button type="button" onClick={() => setStatus("idle")} className="font-mono text-xs uppercase tracking-[0.2em] text-ember-soft hover:text-ember">Send another →</button>
+      </div>
+    </div>
+  );
 
   return (
     <form onSubmit={submit} className="hud-frame space-y-5 border border-line bg-card p-6 md:p-8">

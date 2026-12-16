@@ -146,9 +146,14 @@ test("R2 + R3: static export out/ contains required routes, SEO artifacts, and v
     "index.html",
     "404.html",
     "services/index.html",
-    "security/index.html",
+    "services/devops-implementation/index.html",
+    "industries/index.html",
+    "work/index.html",
     "about/index.html",
+    "resources/index.html",
+    "contact/index.html",
     "privacy/index.html",
+    "terms/index.html",
     "sitemap.xml",
     "robots.txt",
     "icon.svg",
@@ -158,7 +163,7 @@ test("R2 + R3: static export out/ contains required routes, SEO artifacts, and v
   }
 
   const sitemap = fs.readFileSync(path.join(outDir, "sitemap.xml"), "utf8");
-  for (const urlPath of ["/", "/services/", "/security/", "/about/", "/privacy/"]) {
+  for (const urlPath of ["/", "/services/", "/industries/", "/work/", "/about/", "/resources/", "/contact/", "/privacy/", "/terms/"]) {
     const expectedUrl = `https://techiking.com${urlPath}`;
     assert.ok(
       sitemap.includes(`<loc>${expectedUrl}</loc>`),
@@ -171,7 +176,8 @@ test("R2 + R3: static export out/ contains required routes, SEO artifacts, and v
 
   const subpages = [
     "services/index.html",
-    "security/index.html",
+    "industries/index.html",
+    "work/index.html",
     "about/index.html",
     "privacy/index.html",
     "404.html",
@@ -235,37 +241,37 @@ test("R2 + R3: static export out/ contains required routes, SEO artifacts, and v
 });
 
 test("R2: ContactForm guards double-submit, supports NEXT_PUBLIC_CONTACT_ENDPOINT, and provides copyable/mailto fallback", () => {
-  const siteContent = readRepoFile("src/data/siteContent.ts");
+  const site = readRepoFile("src/lib/site.ts");
   assert.ok(
-    siteContent.includes("hello@techiking.com"),
-    "siteContent.ts must define hello@techiking.com",
+    site.includes("hello@techiking.com"),
+    "src/lib/site.ts must define hello@techiking.com",
   );
 
-  const contactForm = readRepoFile("src/components/ContactForm.tsx");
-  assert.match(contactForm, /\bsubmitting\b/, "ContactForm.tsx must track submitting state");
+  const contactForm = readRepoFile("src/components/contact-form.tsx");
+  assert.match(contactForm, /status === "sending"/, "contact-form.tsx must track sending state");
   assert.match(
     contactForm,
-    /disabled\s*=\s*\{[^}]*submitting/,
-    "ContactForm.tsx must disable submission while submitting",
+    /disabled=\{status === "sending"\}/,
+    "contact-form.tsx must disable submission while sending",
   );
   assert.ok(
     contactForm.includes("NEXT_PUBLIC_CONTACT_ENDPOINT"),
-    "ContactForm.tsx must support NEXT_PUBLIC_CONTACT_ENDPOINT",
+    "contact-form.tsx must support NEXT_PUBLIC_CONTACT_ENDPOINT",
   );
   assert.match(
     contactForm,
-    /mailto:(\$\{SITE_CONTACT\.email\}|hello@techiking\.com)/,
-    "ContactForm.tsx must provide mailto:hello@techiking.com fallback",
+    /mailto:hello@techiking\.com/,
+    "contact-form.tsx must provide mailto:hello@techiking.com fallback",
   );
   assert.match(
     contactForm,
-    /Copy[\s\S]*Brief|clipboard\.writeText/i,
-    "ContactForm.tsx must provide a copyable inquiry brief fallback",
+    /Copy Inquiry Brief|clipboard\.writeText/i,
+    "contact-form.tsx must provide a copyable inquiry brief fallback",
   );
   assert.match(
     contactForm,
-    /error|!res\.ok|!response\.ok/i,
-    "ContactForm.tsx must handle endpoint error responses",
+    /error|!response\.ok/i,
+    "contact-form.tsx must handle endpoint error responses",
   );
 });
 
