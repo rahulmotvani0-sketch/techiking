@@ -1,54 +1,40 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import type { ReactNode } from "react";
+import { ScrollProgress } from "@/components/motion";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { site } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
-
 export const metadata: Metadata = {
-  title: {
-    default: "Techiking | DevOps, Cloud, DevSecOps, AI & Product Engineering",
-    template: "%s | Techiking",
-  },
-  description:
-    "Techiking is the sister and outbound engineering brand of ALTechnovations. We deliver DevOps, Cloud, DevSecOps, VAPT, AI automation, and full-stack product engineering. Contact hello@techiking.com.",
-  metadataBase: new URL("https://techiking.com"),
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "Techiking — Engineering-Grade Cloud, DevSecOps, AI & Software",
-    description:
-      "Sister brand of ALTechnovations. Ship 3x faster, cut cloud waste 30-50%, and pass every security audit.",
-    url: "https://techiking.com/",
-    siteName: "Techiking",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Techiking — DevOps, Cloud, DevSecOps, AI & Product Engineering",
-    description:
-      "Sister & outbound engineering brand of ALTechnovations. Reach us at hello@techiking.com.",
-  },
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} — ${site.tagline}`, template: `%s — ${site.name}` },
+  description: site.description,
+  applicationName: site.name,
+  keywords: ["DevOps", "Cloud Engineering", "DevSecOps", "Kubernetes", "Cloud Migration", "VAPT", "Web Development"],
+  openGraph: { title: `${site.name} — ${site.tagline}`, description: site.description, url: site.url, siteName: site.name, type: "website" },
+  twitter: { card: "summary_large_image", title: `${site.name} — ${site.tagline}`, description: site.description },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const organization = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: site.name,
+    url: site.url,
+    description: site.description,
+    email: site.email,
+    areaServed: "Worldwide",
+  };
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans antialiased bg-[#060913] text-slate-100 selection:bg-orange-500/30 selection:text-orange-200">
-        {children}
+    <html lang="en">
+      <body className="grain min-h-screen bg-base font-sans text-body antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
+        <ScrollProgress />
+        <SiteHeader />
+        <main>{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

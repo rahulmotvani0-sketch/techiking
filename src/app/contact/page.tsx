@@ -1,38 +1,20 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { ContactForm } from "@/components/ContactForm";
+import { Suspense } from "react";
+import { CalendarCheck, Clock3, FileText, Mail, MapPin, MessageSquare } from "lucide-react";
+import { Accordion } from "@/components/accordion";
+import { ContactForm } from "@/components/contact-form";
+import { HudPanel, PageHero, Section } from "@/components/ui";
+import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Contact | Techiking — hello@techiking.com",
-  description:
-    "Book a 15-minute technical discovery call or email hello@techiking.com for DevOps, Cloud, DevSecOps, VAPT, AI, and full-stack engineering.",
-};
+export const metadata: Metadata = { title: "Contact", description: "Book a 30-minute engineering call with TECHIKING. Tell us what is slowing delivery, increasing cloud spend, or creating security risk." };
+
+const faqs = [
+  { question: "How do you work with existing teams?", answer: "We embed with your engineers, pair on implementation, and transfer knowledge throughout the engagement. The goal is to accelerate your team and leave it able to operate and evolve everything we build." },
+  { question: "How fast can we see value?", answer: "We identify a useful first production slice during planning and prioritize it for the early weeks. Timing depends on access and complexity, but the engagement is structured around visible increments rather than a single final handover." },
+  { question: "What should we prepare for the first call?", answer: "Bring the current architecture, your biggest operational pain, relevant constraints, and the people who understand delivery and production. Read-only access can come later; no preparation deck is required." },
+  { question: "Do you offer ongoing support?", answer: "Yes. Focused implementation, periodic architecture reviews, and ongoing engineering support are available. Every model still prioritizes documentation and internal ownership so support remains a choice, not a dependency." },
+];
 
 export default function ContactPage() {
-  return (
-    <div className="min-h-screen bg-[#060913] text-slate-100">
-      <Navbar />
-
-      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mb-10 max-w-2xl">
-          <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-            {"// CONTACT TECHIKING"}
-          </p>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-            Let&apos;s map your goal to a delivery plan.
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-            Reach our senior engineering desk directly at{" "}
-            <span className="font-mono text-white">hello@techiking.com</span>{" "}
-            or submit your scope below.
-          </p>
-        </div>
-
-        <ContactForm />
-      </main>
-
-      <Footer />
-    </div>
-  );
+  return <><PageHero eyebrow="Contact" title={<>Bring us the <span className="text-ember">hard part</span>.</>} kicker="A release process held together by manual steps. A cloud bill nobody can explain. An audit around the corner. Start there." /><div className="mx-auto max-w-site px-6 py-20 md:py-24"><div className="grid items-start gap-10 lg:grid-cols-[1.25fr_.75fr]"><Suspense fallback={null}><ContactForm /></Suspense><div className="space-y-5"><HudPanel label="DIRECT.CHANNEL"><ul className="space-y-5"><li className="flex gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-ember" /><div><p className="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Email</p><a href={`mailto:${site.email}`} className="mt-1 block text-sm text-hi hover:text-ember">{site.email}</a></div></li><li className="flex gap-3"><MapPin size={18} className="mt-0.5 shrink-0 text-ember" /><div><p className="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Operating model</p><p className="mt-1 text-sm text-hi">{site.location}</p></div></li><li className="flex gap-3"><Clock3 size={18} className="mt-0.5 shrink-0 text-ember" /><div><p className="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Response time</p><p className="mt-1 text-sm text-hi">Within one business day</p></div></li></ul></HudPanel><HudPanel label="WHAT.HAPPENS.NEXT"><ol className="space-y-5">{[{ icon: MessageSquare, title: "We read the details", body: "An engineer reviews your message, not an automated qualification bot." }, { icon: CalendarCheck, title: "30-minute technical call", body: "We clarify constraints, current architecture, and the outcome you need." }, { icon: FileText, title: "A written next step", body: "You receive a practical recommendation, scope, or an honest explanation if we are not the right fit." }].map((step, index) => <li key={step.title} className="flex gap-3"><step.icon size={17} className="mt-0.5 shrink-0 text-hud" /><div><p className="font-display text-sm font-bold uppercase text-hi">0{index + 1} · {step.title}</p><p className="mt-1 text-sm leading-relaxed text-body">{step.body}</p></div></li>)}</ol></HudPanel></div></div></div><Section eyebrow="Before you ask" title="Common questions" className="border-y bg-raised"><Accordion items={faqs} /></Section></>;
 }

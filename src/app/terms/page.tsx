@@ -1,97 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { SITE_CONTACT } from "@/data/siteContent";
+import { LegalDocument } from "@/components/legal-document";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | Techiking",
-  description:
-    "Terms of Service for techiking.com, the sister and outbound engineering brand of ALTechnovations.",
-};
+export const metadata: Metadata = { title: "Terms of Service", description: "Terms governing use of the TECHIKING website, content, and inquiry channels." };
 
 export default function TermsPage() {
-  return (
-    <div className="min-h-screen bg-[#060913] text-slate-100">
-      <Navbar />
-
-      <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
-        <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-          {"// LEGAL"}
-        </p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Terms of Service
-        </h1>
-        <p className="mt-3 font-mono text-xs text-slate-400">
-          Last updated: December 15, 2026
-        </p>
-
-        <div className="mt-10 space-y-8 text-sm leading-relaxed text-slate-300">
-          <section className="rounded-2xl border border-slate-800 bg-[#0b1020] p-6">
-            <h2 className="text-lg font-bold text-white">1. Scope &amp; Entity</h2>
-            <p className="mt-2">
-              Techiking (<span className="font-mono text-white">techiking.com</span>)
-              operates as the sister and outbound engineering brand of{" "}
-              <a
-                href={SITE_CONTACT.parentUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-white underline decoration-orange-400/60 underline-offset-4 hover:text-orange-300"
-              >
-                ALTechnovations
-              </a>
-              . Website content is informational and does not constitute a
-              binding statement of work until executed in writing.
-            </p>
-          </section>
-
-          <section className="rounded-2xl border border-slate-800 bg-[#0b1020] p-6">
-            <h2 className="text-lg font-bold text-white">
-              2. Client Ownership &amp; Deliverables
-            </h2>
-            <p className="mt-2">
-              Unless explicitly agreed otherwise in a signed Master Services
-              Agreement (MSA) or Statement of Work (SOW), clients retain 100%
-              ownership of custom source code, Terraform/Ansible Infrastructure
-              as Code, and cloud accounts provisioned for their engagement.
-            </p>
-          </section>
-
-          <section className="rounded-2xl border border-slate-800 bg-[#0b1020] p-6">
-            <h2 className="text-lg font-bold text-white">
-              3. Acceptable Use &amp; Security Testing
-            </h2>
-            <p className="mt-2">
-              Any VAPT or security assessment is performed strictly within
-              written, authorized scope and target boundaries approved by the
-              client.
-            </p>
-          </section>
-
-          <section className="rounded-2xl border border-slate-800 bg-[#0b1020] p-6">
-            <h2 className="text-lg font-bold text-white">4. Contact</h2>
-            <p className="mt-2">
-              Questions regarding these terms or data handling (see our{" "}
-              <Link
-                href="/privacy/"
-                className="text-white underline decoration-orange-400/60 underline-offset-4 hover:text-orange-300"
-              >
-                Privacy Policy
-              </Link>
-              ) can be directed to{" "}
-              <a
-                href={`mailto:${SITE_CONTACT.email}`}
-                className="font-mono text-orange-300 hover:text-orange-200"
-              >
-                {SITE_CONTACT.email}
-              </a>
-              .
-            </p>
-          </section>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
-  );
+  return <LegalDocument eyebrow="Legal" title="Terms of service" description="The ground rules for using this website and its engineering content." updated="February 20, 2026" sections={[
+    { title: "Using this website", body: <><p>You may browse, link to, and use the public information on this website for lawful business and evaluation purposes. You must not attempt to disrupt the site, bypass security controls, submit malicious content, scrape it in a way that creates unreasonable load, or misrepresent our content as your own.</p><p>These website terms do not by themselves create a consulting, employment, or client relationship.</p></> },
+    { title: "Engineering content", body: <><p>Articles and service descriptions provide general information, not advice tailored to your production environment. Implementation choices depend on architecture, data, risk tolerance, provider terms, and applicable regulation.</p><p>Test changes in an appropriate environment and maintain backups and rollback procedures. TECHIKING is not responsible for actions taken solely on the basis of general website content.</p></> },
+    { title: "Inquiries and proposals", body: <p>Sending a form or attending an introductory call does not commit either party to an engagement. Scope, fees, responsibilities, timelines, confidentiality, intellectual property, support, and liability for paid work must be agreed in a separate written contract. Do not send secrets or confidential production information through the initial contact form.</p> },
+    { title: "Intellectual property", body: <p>The TECHIKING name, original website copy, visual design, and original articles are protected by applicable intellectual-property laws. Third-party names, screenshots, tools, and linked websites remain the property of their respective owners. Limited quotation with clear attribution and a link is welcome; wholesale republication requires written permission.</p> },
+    { title: "Third-party links and tools", body: <p>This website links to third-party projects, live websites, fonts, and technologies for demonstration and information. Third-party services are governed by their own terms and policies. A link or technology mention does not imply endorsement, partnership, certification, or responsibility for third-party availability and conduct.</p> },
+    { title: "Website availability and liability", body: <><p>We aim to keep public information accurate and the website available, but it is provided on an “as is” and “as available” basis without warranties to the extent permitted by law.</p><p>To the extent permitted by applicable law, TECHIKING will not be liable for indirect or consequential loss arising from use of this informational website. Nothing in these terms excludes liability that cannot legally be excluded.</p></> },
+    { title: "Changes and contact", body: <p>We may revise these terms as the website evolves. Continued use after an update is subject to the revised terms. Questions can be sent to hello@techiking.com. Any contractual engagement will identify its own governing law and dispute process.</p> },
+  ]} />;
 }

@@ -1,261 +1,37 @@
 import type { Metadata } from "next";
+import { ArrowUpRight, BookOpenCheck, Check, Gauge, GitBranch, MapPin, Scale, ShieldCheck, Sparkles, Target, UserCheck } from "lucide-react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
-  Mail,
-  Users,
-} from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import {
-  ENGINEERING_FUNCTIONS,
-  GROUP_ENTITIES,
-  LEADERSHIP_PROFILE,
-  PROCESS_STEPS,
-  SITE_CONTACT,
-} from "@/data/siteContent";
+import { Reveal } from "@/components/motion";
+import { Accent, CtaBand, HudPanel, PageHero, Section } from "@/components/ui";
+import { jobs, principles } from "@/lib/content";
+import { partner, site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About Techiking & ALTechnovations Group",
-  description:
-    "Meet the ALTechnovations × Techiking × AITechnovations × ClyqForge.ai engineering group, founder Arpit Christie, and our senior engineering functions.",
-  alternates: {
-    canonical: "/about/",
-  },
+export const metadata: Metadata = { title: "About", description: "TECHIKING and AL Technovations partner to deliver product, DevOps, cloud, and security engineering with durable systems and knowledge transfer." };
+
+const principleIcons = [Target, ShieldCheck, GitBranch, Gauge, UserCheck, BookOpenCheck, Sparkles, Scale];
+const stack: Record<string, string[]> = {
+  "Cloud platforms": ["AWS", "Azure", "GCP", "DigitalOcean"],
+  "DevOps & CI/CD": ["Kubernetes", "Docker", "Jenkins", "GitHub Actions", "GitLab CI", "Argo CD"],
+  "Infrastructure as code": ["Terraform", "Ansible", "CloudFormation", "Helm"],
+  Security: ["Vault", "Trivy", "SonarQube", "OWASP ZAP", "Burp Suite"],
+  Observability: ["Prometheus", "Grafana", "Loki", "OpenTelemetry", "CloudWatch"],
+  "Languages & frameworks": ["Python", "Node.js", "React", "Next.js", "Go", "Bash"],
 };
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100">
-      <Navbar />
-
-      <main>
-        <section className="relative overflow-hidden border-b border-slate-800/80 bg-grid-pattern">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-28 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-orange-600/15 blur-3xl"
-          />
-          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-              {"// GROUP ARCHITECTURE & LEADERSHIP"}
-            </p>
-            <h1 className="mt-4 max-w-4xl text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              ALTechnovations × Techiking × AITechnovations
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Techiking is the dedicated sister and outbound engineering brand of{" "}
-              <a
-                href={SITE_CONTACT.parentUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-white underline decoration-orange-500/60 underline-offset-4 hover:text-orange-300"
-              >
-                ALTechnovations
-              </a>{" "}
-              (&ldquo;Where Logic Meets Agility&rdquo;), connecting founders and
-              engineering leaders directly to our senior DevOps, security, AI,
-              and product teams.
-            </p>
-          </div>
-        </section>
-
-        {/* Founder Leadership Profile */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <div className="rounded-2xl border border-slate-800 bg-[#0b1020] p-6 sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-6">
-              <div className="max-w-3xl">
-                <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-                  {"// ENGINEERING LEADERSHIP"}
-                </p>
-                <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
-                  {LEADERSHIP_PROFILE.name}
-                </h2>
-                <p className="mt-1 font-mono text-sm text-emerald-400">
-                  {LEADERSHIP_PROFILE.role}
-                </p>
-                <p className="mt-2 font-mono text-xs text-slate-400">
-                  {LEADERSHIP_PROFILE.experience}
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-                  {LEADERSHIP_PROFILE.bio}
-                </p>
-              </div>
-
-              <div className="w-full max-w-sm rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-                <p className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                  Key Leadership Roles
-                </p>
-                <ul className="mt-3 space-y-2.5">
-                  {LEADERSHIP_PROFILE.credentials.map((cred) => (
-                    <li
-                      key={cred}
-                      className="flex items-start gap-2.5 text-sm text-slate-200"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                      <span>{cred}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Engineering Functions */}
-        <section className="border-y border-slate-800/80 bg-[#080d1a] py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-                {"// SENIOR BENCH"}
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Core Engineering Functions
-              </h2>
-              <p className="mt-3 text-slate-300">
-                Cross-functional senior specialists collaborating across cloud
-                foundations, AI systems, product code, and QA governance.
-              </p>
-            </div>
-
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              {ENGINEERING_FUNCTIONS.map((fn) => (
-                <article
-                  key={fn.id}
-                  className="rounded-2xl border border-slate-800 bg-[#0b1020] p-6"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-lg font-bold text-white">{fn.title}</h3>
-                    <Users className="h-4 w-4 text-orange-400" />
-                  </div>
-                  <p className="mt-1 font-mono text-xs text-slate-400">
-                    {fn.focus}
-                  </p>
-                  <ul className="mt-4 space-y-2.5">
-                    {fn.capabilities.map((cap) => (
-                      <li
-                        key={cap}
-                        className="flex items-start gap-2.5 text-sm text-slate-200"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                        <span>{cap}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Group Relationship */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-              {"// GROUP ECOSYSTEM"}
-            </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              How Our Four Brands Fit Together
-            </h2>
-          </div>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {GROUP_ENTITIES.map((entity) => (
-              <a
-                key={entity.name}
-                href={entity.url}
-                target={entity.highlight ? undefined : "_blank"}
-                rel={entity.highlight ? undefined : "noreferrer"}
-                className={`group flex flex-col justify-between rounded-2xl border p-5 transition ${
-                  entity.highlight
-                    ? "border-orange-500/60 bg-orange-500/10"
-                    : "border-slate-800 bg-[#0b1020] hover:border-slate-700"
-                }`}
-              >
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                    {entity.role}
-                  </p>
-                  <h3 className="mt-2 flex items-center justify-between text-lg font-bold text-white">
-                    {entity.name}
-                    <ArrowUpRight className="h-4 w-4 text-slate-400 transition group-hover:text-orange-400" />
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    {entity.description}
-                  </p>
-                </div>
-                <span className="mt-4 font-mono text-xs text-orange-300">
-                  {entity.domain}
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* 4-Phase Delivery Process */}
-        <section className="border-t border-slate-800/80 bg-[#080d1a] py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="max-w-2xl">
-                <p className="font-mono text-xs uppercase tracking-wider text-orange-400">
-                  {"// DELIVERY PROCESS"}
-                </p>
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Discover → Architect → Build &amp; Automate → Run &amp; Scale
-                </h2>
-              </div>
-              <Link
-                href="/#contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:brightness-110"
-              >
-                Start Discovery
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {PROCESS_STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border border-slate-800 bg-[#0b1020] p-6"
-                >
-                  <span className="font-mono text-2xl font-bold text-orange-400">
-                    {item.step}
-                  </span>
-                  <h3 className="mt-3 text-lg font-bold text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-10 flex flex-wrap items-center gap-4 text-xs text-slate-400">
-              <span>Direct outbound &amp; delivery desk:</span>
-              <a
-                href={`mailto:${SITE_CONTACT.email}`}
-                className="inline-flex items-center gap-1.5 font-mono text-orange-300 hover:text-orange-200"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                {SITE_CONTACT.email}
-              </a>
-              <span>·</span>
-              <span>Parent group desk:</span>
-              <a
-                href={`mailto:${SITE_CONTACT.groupEmail}`}
-                className="font-mono text-slate-200 hover:text-white"
-              >
-                {SITE_CONTACT.groupEmail}
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+    <>
+      <PageHero
+        eyebrow="About"
+        title={<>A focused practice with <Accent>zero tolerance</Accent> for fragile systems</>}
+        aside={<HudPanel label="ORG.RECORD"><ul className="space-y-4 font-mono text-sm"><li className="flex items-center justify-between border-b border-line pb-3"><span className="text-dim">MODEL</span><span className="text-hi">Senior engineering</span></li><li className="flex items-center justify-between border-b border-line pb-3"><span className="text-dim">BASE</span><span className="flex items-center gap-1.5 text-hi"><MapPin size={13} className="text-ember" />Remote-first</span></li><li className="flex items-center justify-between border-b border-line pb-3"><span className="text-dim">OPERATES</span><span className="text-hi">Worldwide</span></li><li className="flex items-center justify-between gap-4 border-b border-line pb-3"><span className="text-dim">PARTNER</span><a href={partner.url} target="_blank" rel="noopener noreferrer" className="text-right text-ember-soft hover:text-ember">{partner.name}</a></li><li className="flex items-center justify-between gap-4"><span className="text-dim">CONTACT</span><a href={`mailto:${site.email}`} className="text-ember-soft hover:text-ember">{site.email}</a></li></ul></HudPanel>}
+      >
+        <div className="mt-8 space-y-5 text-lg leading-relaxed text-body"><p>{site.name} was formed around a simple observation: most delivery problems are not tool problems—they are systems problems. Slow releases, surprise cloud bills, and stressful audits usually trace back to infrastructure that grew without an operating design.</p><p>That is the work we take on. Engineers take a delivery flow apart, rebuild it as code, wire security into each stage, and hand the system back with the documentation and operating habits it needs.</p><p>We stay focused on senior implementation and knowledge transfer. No unnecessary account layers, no proprietary lock-in, and no mysterious black box between your team and production.</p><p>Through our engineering partnership with <a href={partner.url} target="_blank" rel="noopener noreferrer" className="font-medium text-ember underline decoration-ember/30 underline-offset-4 hover:text-ember-deep">{partner.name}</a>, we combine product, DevOps, cloud, and security expertise in one coordinated delivery team. Our clients benefit from broader technical coverage without fragmented ownership.</p></div>
+      </PageHero>
+      <Section eyebrow="Operating principles" title="How we run" kicker="Eight rules that decide how we build, scope, communicate, and hand over."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{principles.map((principle, index) => { const Icon = principleIcons[index]; return <Reveal key={principle.title} delay={(index % 4) * 0.04} className="h-full"><div className="h-full border border-line bg-card p-6 transition-colors hover:border-ember/40"><Icon size={20} className="text-ember" /><h3 className="mt-4 font-display text-sm font-extrabold uppercase leading-snug text-hi">{principle.title}</h3><p className="mt-2 text-sm leading-relaxed text-body">{principle.body}</p></div></Reveal>; })}</div></Section>
+      <Section eyebrow="Working toolkit" title="Technology follows the problem" kicker="We use proven, supportable tools and choose the smallest stack that meets your reliability, security, and team requirements." className="border-y bg-raised"><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{Object.entries(stack).map(([category, tools], index) => <Reveal key={category} delay={index * 0.04}><HudPanel label={category.replaceAll(" ", ".").toUpperCase()} className="h-full"><ul className="space-y-2.5">{tools.map((tool) => <li key={tool} className="flex items-center gap-2 text-sm text-body"><Check size={14} className="text-hud" />{tool}</li>)}</ul></HudPanel></Reveal>)}</div></Section>
+      <section id="careers" className="scroll-mt-20"><Section eyebrow="Careers" title="Do the best work of your career" kicker="We look for engineers who explain trade-offs clearly, care about operability, and leave systems better understood than they found them."><div className="space-y-5">{jobs.map((job, index) => <Reveal key={job.id} delay={index * 0.05}><article className="border border-line bg-card p-6 md:p-8"><div className="grid gap-7 lg:grid-cols-[1fr_1fr_auto] lg:items-start"><div><p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ember-soft">OPEN.ROLE // 0{job.id}</p><h3 className="mt-3 font-display text-2xl font-extrabold uppercase text-hi">{job.title}</h3><p className="mt-2 font-mono text-[11px] uppercase tracking-[0.15em] text-dim">{job.type} · {job.location}</p><p className="mt-4 max-w-xl text-sm leading-relaxed text-body">{job.summary}</p><div className="mt-5 flex flex-wrap gap-2">{job.tags.map((tag) => <span key={tag} className="border border-line px-2.5 py-1 font-mono text-[10px] uppercase text-dim">{tag}</span>)}</div></div><div><p className="font-mono text-[10px] uppercase tracking-[0.2em] text-hud">What you&apos;ll bring</p><ul className="mt-3 space-y-2">{job.requirements.map((requirement) => <li key={requirement} className="flex items-start gap-2 text-sm leading-relaxed text-body"><Check size={14} className="mt-0.5 shrink-0 text-hud" />{requirement}</li>)}</ul></div><div><Link href={`/contact?role=${encodeURIComponent(job.title)}`} className="inline-flex items-center gap-2 rounded-full border border-ember px-5 py-3 font-mono text-[11px] uppercase tracking-[0.15em] text-ember-soft transition-colors hover:bg-ember hover:text-white">Apply now <ArrowUpRight size={14} /></Link></div></div></article></Reveal>)}</div><p className="mt-6 text-sm leading-relaxed text-dim">Role availability can change. Submitting an application through the contact form creates an inquiry for review; it does not create an applicant account.</p></Section></section>
+      <CtaBand />
+    </>
   );
 }
