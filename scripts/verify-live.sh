@@ -115,12 +115,16 @@ echo "--- 2. HTTPS Route Checks (curl -sI) ---"
 URLS=(
   "https://${DOMAIN}/"
   "https://${DOMAIN}/services/"
-  "https://${DOMAIN}/security/"
+  "https://${DOMAIN}/services/devsecops-services/"
+  "https://${DOMAIN}/industries/"
+  "https://${DOMAIN}/work/"
   "https://${DOMAIN}/about/"
+  "https://${DOMAIN}/resources/"
+  "https://${DOMAIN}/contact/"
   "https://${DOMAIN}/privacy/"
+  "https://${DOMAIN}/terms/"
   "https://${DOMAIN}/sitemap.xml"
   "https://${DOMAIN}/robots.txt"
-  "https://${PAGES_DOMAIN}/"
 )
 
 for url in "${URLS[@]}"; do
