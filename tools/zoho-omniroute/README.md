@@ -23,6 +23,21 @@ Self-hosted Python 3 CLI (zero extra pip packages) connecting **Zoho Mail India*
 # Start local Web UI at http://127.0.0.1:8787
 python3 tools/zoho-omniroute/web_ui.py
 
+# Run one hourly prospecting & outreach iteration (attaches AL Technovations Brochure.pdf)
+python3 tools/zoho-omniroute/automation.py run --max-new 4 --max-send 3
+
+# Dry run (discover & qualify only, no SMTP sends)
+python3 tools/zoho-omniroute/automation.py run --max-new 2 --dry-run
+
+# Check daily tally & tracker status
+python3 tools/zoho-omniroute/automation.py status
+
+# Suppress / opt-out an email
+python3 tools/zoho-omniroute/automation.py suppress --email user@company.com --reason "opt-out"
+
+# Hourly cron (runs every hour, never self-disables)
+# 0 * * * * cd /home/rahul/PROJECT'S/techiking && /usr/bin/python3 tools/zoho-omniroute/automation.py run >> tools/zoho-omniroute/cron.log 2>&1
+
 # List available models from OmniRoute
 python3 tools/zoho-omniroute/mail_assistant.py models
 

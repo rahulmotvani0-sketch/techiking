@@ -5,6 +5,8 @@ out/
 .env*.local
 tools/zoho-omniroute/drafts/
 tools/zoho-omniroute/history.json
+tools/zoho-omniroute/tracker.db
+tools/zoho-omniroute/master_tracker.csv
 npm-debug.log*
 *.pptx
 *.pdf
