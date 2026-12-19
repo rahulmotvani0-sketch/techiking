@@ -26,6 +26,9 @@ from email.message import EmailMessage
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from app.config import ConfigurationError, load_config  # noqa: E402
+from app.discovery.network_policy import UnsafeUrlError, validate_public_url  # noqa: E402
+from app.qualification.schemas import QualificationError, parse_qualification  # noqa: E402
 import mail_assistant as ma  # noqa: E402
 import tracker as tr  # noqa: E402
 
@@ -48,18 +51,32 @@ SKIP_DOMAINS = {
     "medium.com", "clutch.co", "g2.com", "crunchbase.com", "indeed.com",
     "glassdoor.com", "amazon.com", "microsoft.com", "aws.amazon.com",
 }
-BAD_EMAIL_PREFIXES = ("noreply", "no-reply", "donotreply", "privacy", "abuse", "dmca", "legal", "security@")
+BAD_EMAIL_PREFIXES = (
+    "noreply", "no-reply", "donotreply", "privacy", "abuse", "dmca", "legal",
+    "security@", "conduct", "coc@", "press@", "media@", "careers@", "jobs@",
+    "hr@", "support@", "help@", "billing@",
+)
 
 
 def fetch_url(url: str, timeout: int = 12) -> str:
+    try:
+        safe_url = validate_public_url(url, resolve_dns=True)
+    except UnsafeUrlError as exc:
+        raise RuntimeError(f"unsafe fetch target: {exc}") from exc
+    class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+            validate_public_url(newurl, resolve_dns=True)
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
     req = urllib.request.Request(
-        url,
+        safe_url,
         headers={
             "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
             "Accept": "text/html,application/xhtml+xml",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    opener = urllib.request.build_opener(SafeRedirectHandler())
+    with opener.open(req, timeout=timeout) as resp:
         ctype = resp.headers.get("Content-Type", "")
         if "text" not in ctype and "html" not in ctype and "json" not in ctype:
             return ""
@@ -75,8 +92,9 @@ def strip_html(raw: str) -> str:
 
 def search_public_candidates(query: str, limit: int = 8) -> list[str]:
     encoded = urllib.parse.urlencode({"q": query, "per_page": str(min(limit * 2, 20))})
+    search_url = validate_public_url(f"https://api.github.com/search/users?{encoded}", resolve_dns=True)
     req = urllib.request.Request(
-        f"https://api.github.com/search/users?{encoded}",
+        search_url,
         headers={"User-Agent": "techiking-prospect-research", "Accept": "application/vnd.github+json"},
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
@@ -179,7 +197,19 @@ Rules:
     match = re.search(r"\{[\s\S]*\}", cleaned)
     if not match:
         raise RuntimeError(f"OmniRoute returned non-JSON qualification: {cleaned[:200]}")
-    return json.loads(match.group(0))
+    try:
+        result = parse_qualification(match.group(0))
+        return {
+            "qualified": result.qualified,
+            "company": result.company,
+            "hq_region": result.hq_region,
+            "focus_area": result.focus_area,
+            "reason": result.reason,
+            "subject": result.subject,
+            "body": result.body,
+        }
+    except QualificationError as exc:
+        raise RuntimeError(f"OmniRoute qualification failed validation: {exc}") from exc
 
 
 def verify_brochure() -> bytes:
@@ -213,6 +243,15 @@ def send_with_brochure(cfg: dict[str, str], to_email: str, subject: str, body: s
 
 def cmd_run(max_new: int, max_send: int, dry_run: bool) -> int:
     ma.load_dotenv()
+    if not dry_run:
+        try:
+            config = load_config()
+        except ConfigurationError as exc:
+            print(f"[BLOCKED] Unsafe configuration: {exc}")
+            return 2
+        if not config.live_send_enabled or config.dry_run or not config.legacy_direct_send_allowed:
+            print("[BLOCKED] Legacy direct sending is disabled; use the new approved worker path.")
+            return 2
     cfg = ma.get_config()
     daily_lead_target = int(os.environ.get("DAILY_LEAD_TARGET", "10"))
     daily_send_limit = int(os.environ.get("DAILY_SEND_LIMIT", "15"))
