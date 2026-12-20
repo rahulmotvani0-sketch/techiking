@@ -31,6 +31,7 @@ from app.discovery.network_policy import UnsafeUrlError, validate_public_url  # 
 from app.qualification.schemas import QualificationError, parse_qualification  # noqa: E402
 import mail_assistant as ma  # noqa: E402
 import tracker as tr  # noqa: E402
+from app.discovery.query_matrix import pick_queries  # noqa: E402
 from app.discovery.serper_hunter import hunter_domain_search, hunter_verify_email, serper_search_domains  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -295,9 +296,13 @@ def cmd_run(max_new: int, max_send: int, dry_run: bool) -> int:
         sent_this_run = 0
         errors: list[str] = []
 
-        # Continue prospecting up to max_new per run (or beyond target only if strong)
+        # Continue prospecting up to max_new per run using rotating B2B query matrix
+        query_offset = int(tr.get_flag(conn, "QUERY_OFFSET", "0"))
+        active_queries = pick_queries(query_offset, count=3) if os.environ.get("SERPER_API_KEY", "").strip() else SEARCH_QUERIES
+        if os.environ.get("SERPER_API_KEY", "").strip():
+            tr.set_flag(conn, "QUERY_OFFSET", str((query_offset + 3) % 15))
         if qualified_today < daily_lead_target or new_added < max_new:
-            for query in SEARCH_QUERIES:
+            for query in active_queries:
                 if new_added >= max_new:
                     break
                 try:
