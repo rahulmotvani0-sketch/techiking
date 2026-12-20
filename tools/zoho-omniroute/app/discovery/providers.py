@@ -27,6 +27,9 @@ SKIP_DOMAINS = {
     "facebook.com", "twitter.com", "x.com", "reddit.com", "wikipedia.org",
     "medium.com", "clutch.co", "g2.com", "crunchbase.com", "indeed.com",
     "glassdoor.com", "amazon.com", "microsoft.com", "aws.amazon.com",
+    "cncf.io", "linuxfoundation.org", "apache.org", "forbes.com",
+    "techcrunch.com", "dev.to", "hashnode.com", "infoq.com", "zdnet.com",
+    "blumira.com", "reversinglabs.com", "securityscorecard.io", "mend.io",
 }
 
 

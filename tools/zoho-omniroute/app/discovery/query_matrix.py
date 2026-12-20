@@ -4,32 +4,33 @@ from __future__ import annotations
 
 B2B_QUERIES: list[str] = [
     # Cloud & Kubernetes Platforms
-    '"kubernetes" "partner program" OR "channel partner" ("United States" OR "UK" OR "Europe") -india',
-    '"managed kubernetes" "MSP" "partners" ("Germany" OR "Netherlands" OR "France" OR "Switzerland") -india',
-    '"platform engineering" "consulting partner" OR "implementation partner" ("US" OR "Canada") -india',
-    '"cloud migration" "aws" OR "azure" "services partner" ("Singapore" OR "Australia" OR "UAE") -india',
+    "kubernetes partner program -india",
+    "managed kubernetes MSP partners europe -india",
+    "platform engineering consulting partner usa -india",
+    "aws cloud migration services partner singapore -india",
+    "azure devops consulting partner uk -india",
     # DevSecOps, CNAPP & Compliance
-    '"devsecops" "partner program" OR "systems integrator" -india',
-    '"cloud security" "CNAPP" "MSP partner" OR "channel partner" -india',
-    '"vulnerability management" "technology partner" OR "MSSP partner" -india',
-    '"compliance automation" "SOC 2" OR "ISO 27001" "partner program" -india',
+    "devsecops partner program systems integrator -india",
+    "cloud security CNAPP MSP partner program -india",
+    "vulnerability management MSSP partner program -india",
+    "SOC 2 ISO 27001 compliance automation partner program -india",
     # AI & GPU Infrastructure
-    '"GPU cloud" "partner program" OR "alliances" OR "channel" -india',
-    '"LLM inference" OR "AI infrastructure" "kubernetes" "partners" -india',
-    '"MLOps" "platform" "implementation partner" OR "consulting partner" -india',
+    "GPU cloud partner program alliances -india",
+    "AI infrastructure kubernetes partner program -india",
+    "MLOps platform implementation partner -india",
     # Observability & SRE
-    '"observability" "OpenTelemetry" "partner program" OR "MSP" -india',
-    '"SRE" "incident management" "partner" "integrations" -india',
+    "observability OpenTelemetry partner program MSP -india",
+    "SRE incident management partner program -india",
     # MSPs & Cloud Consultancies
-    '"managed service provider" "kubernetes" "terraform" ("UK" OR "Ireland" OR "Netherlands") -india',
-    '"cloud consultancy" "devops" "aws partner" ("Australia" OR "Singapore" OR "Canada") -india',
+    "managed service provider kubernetes terraform uk -india",
+    "cloud consultancy devops aws partner australia -india",
 ]
 
 CONTRACT_QUERIES: list[str] = [
-    '"remote" "contract" "devops engineer" "worldwide" OR "anywhere" -US-only',
-    '"remote" "freelance" "kubernetes" "terraform" "B2B contract"',
-    '"remote" "contract" "platform engineer" OR "SRE" "international"',
-    '"remote" "contract" "MLOps" OR "AI infrastructure engineer" "global"',
+    "remote contract devops engineer worldwide",
+    "remote freelance kubernetes terraform B2B contract",
+    "remote contract platform engineer SRE international",
+    "remote contract MLOps AI infrastructure engineer global",
 ]
 
 
