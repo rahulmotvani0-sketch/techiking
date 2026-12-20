@@ -35,18 +35,38 @@ fi
 echo ""
 python3 "${STUDIO_DIR}/preflight.py"
 
-# 3. Optional immediate discovery pass (Serper.dev + Hunter.io + OmniRoute)
+# 3. Optional immediate discovery / worker pass (v2 durable worker path)
 if [[ "${MODE}" == "--dry-run" ]]; then
   echo ""
-  echo "=== Running Serper.dev + Hunter.io + OmniRoute Discovery (Dry-Run) ==="
-  python3 "${STUDIO_DIR}/automation.py" run --max-new 4 --dry-run
-  echo ""
-  echo "Latest rows in master_tracker.csv:"
-  head -n 6 "${STUDIO_DIR}/master_tracker.csv" 2>/dev/null || true
+  echo "=== Running Serper.dev + Hunter.io + OmniRoute Discovery (v2 Dry-Run) ==="
+  python3 -c '
+import sys
+sys.path.insert(0, "'"${STUDIO_DIR}"'")
+import mail_assistant as ma
+ma.load_dotenv()
+import web_ui
+job_id = web_ui.enqueue_automation_job(max_new=4, max_send=0, dry_run=True)
+print("Queued dry-run job:", job_id)
+'
+  python3 "${STUDIO_DIR}/worker_cli.py" --once
 elif [[ "${MODE}" == "--live" ]]; then
   echo ""
-  echo "=== Running Serper.dev + Hunter.io + OmniRoute Discovery (Live Send) ==="
-  python3 "${STUDIO_DIR}/automation.py" run --max-new 4 --max-send 3
+  if ! grep -q '^LIVE_SEND_ENABLED=true' "${ENV_FILE}"; then
+    echo "[SAFE MODE] LIVE_SEND_ENABLED is not 'true' in tools/zoho-omniroute/.env."
+    echo "Running v2 worker in dry-run/safe mode. To enable approved live sends, set LIVE_SEND_ENABLED=true and DRY_RUN=false in .env."
+  fi
+  echo "=== Running v2 Durable Worker (Serper.dev + Hunter.io + OmniRoute) ==="
+  python3 -c '
+import sys
+sys.path.insert(0, "'"${STUDIO_DIR}"'")
+import mail_assistant as ma
+ma.load_dotenv()
+import web_ui
+dry = "LIVE_SEND_ENABLED=true" not in open("'"${ENV_FILE}"'").read()
+job_id = web_ui.enqueue_automation_job(max_new=4, max_send=0 if dry else 3, dry_run=dry)
+print("Queued job:", job_id, "dry_run:", dry)
+'
+  python3 "${STUDIO_DIR}/worker_cli.py" --once
 elif [[ -n "${MODE}" ]]; then
   echo "Usage: ./start-studio.sh [--dry-run|--live]" >&2
   exit 2
