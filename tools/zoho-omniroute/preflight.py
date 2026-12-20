@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import smtplib
 import sqlite3
 import ssl
@@ -73,6 +74,11 @@ def run_preflight(check_smtp_login: bool = True) -> dict:
                 add("zoho_smtp", True, f"Authenticated {cfg['zoho_email']} @ {cfg['smtp_host']}:{cfg['smtp_port']}")
             except Exception as exc:  # noqa: BLE001
                 add("zoho_smtp", False, str(exc))
+
+    # 6. Optional Lead Discovery & Verification APIs
+    for env_key, label in (("SERPER_API_KEY", "serper_api"), ("HUNTER_API_KEY", "hunter_api")):
+        configured = bool(os.environ.get(env_key, "").strip())
+        add(label, True, "configured" if configured else "optional (not set in .env)")
 
     ok_all = all(c["ok"] for c in checks)
     return {"ok": ok_all, "checks": checks}
