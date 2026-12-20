@@ -132,7 +132,7 @@ class OfficialSiteFetcher:
         combined: list[str] = []
         selected_email = ""
         selected_route = safe_base
-        for suffix in ("", "/contact", "/contact-us", "/partners", "/about"):
+        for suffix in ("", "/partners", "/partner-program", "/alliances", "/msp", "/channel", "/contact", "/contact-us", "/about"):
             target = f"{safe_base.rstrip('/')}{suffix}"
             try:
                 raw = self._fetch_text(target)
@@ -150,15 +150,17 @@ class OfficialSiteFetcher:
                 email_domain = normalized.rsplit("@", 1)[-1]
                 if email_domain != domain and not email_domain.endswith("." + domain):
                     continue
-                if any(marker in normalized for marker in ("partner", "sales", "bd@", "business", "hello", "contact", "info")):
+                if any(marker in normalized for marker in ("partner", "alliance", "channel", "msp", "sales", "bd@", "business", "hello", "contact", "info")):
                     preferred.append(normalized)
                 else:
                     fallback.append(normalized)
-            if preferred:
+            if preferred and not selected_email:
                 selected_email, selected_route = preferred[0], target
-                break
-            if fallback and not selected_email:
+            elif fallback and not selected_email:
                 selected_email, selected_route = fallback[0], target
+            # Keep gathering partner-program evidence even after finding an email
+            if selected_email and len(combined) >= 4:
+                break
         text = " ".join(part for part in combined if part)[:5000]
         return WebEvidence(
             website_url=safe_base,
