@@ -31,6 +31,7 @@ from app.discovery.network_policy import UnsafeUrlError, validate_public_url  # 
 from app.qualification.schemas import QualificationError, parse_qualification  # noqa: E402
 import mail_assistant as ma  # noqa: E402
 import tracker as tr  # noqa: E402
+from app.discovery.serper_hunter import hunter_domain_search, hunter_verify_email, serper_search_domains  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BROCHURE_PATH = REPO_ROOT / "AL Technovations Brochure.pdf"
@@ -91,6 +92,17 @@ def strip_html(raw: str) -> str:
 
 
 def search_public_candidates(query: str, limit: int = 8) -> list[str]:
+    serper_key = os.environ.get("SERPER_API_KEY", "").strip()
+    if serper_key:
+        b2b_query = query.replace("type:org", "").strip()
+        if "partner" not in b2b_query.lower():
+            b2b_query = f"{b2b_query} managed services partner program -india"
+        try:
+            hits = serper_search_domains(b2b_query, api_key=serper_key, limit=limit)
+            if hits:
+                return [h["url"] for h in hits]
+        except Exception:  # noqa: BLE001
+            pass
     encoded = urllib.parse.urlencode({"q": query, "per_page": str(min(limit * 2, 20))})
     search_url = validate_public_url(f"https://api.github.com/search/users?{encoded}", resolve_dns=True)
     req = urllib.request.Request(
@@ -133,7 +145,7 @@ def search_public_candidates(query: str, limit: int = 8) -> list[str]:
 def extract_official_route(base_url: str) -> tuple[str, str, str]:
     """Return (page_text, verified_email, route_source_url)."""
     domain = tr.normalize_domain(base_url)
-    candidate_paths = ["", "/contact", "/contact-us", "/partners", "/about"]
+    candidate_paths = ["", "/partners", "/partner-program", "/alliances", "/msp", "/channel", "/contact", "/contact-us", "/about"]
     combined_text = []
     for suffix in candidate_paths:
         target = f"{base_url.rstrip('/')}{suffix}"
@@ -166,6 +178,14 @@ def extract_official_route(base_url: str) -> tuple[str, str, str]:
             return " ".join(combined_text)[:5000], preferred[0], target
         if fallback:
             return " ".join(combined_text)[:5000], fallback[0], target
+    hunter_key = os.environ.get("HUNTER_API_KEY", "").strip()
+    if hunter_key:
+        try:
+            h_contacts = hunter_domain_search(domain, api_key=hunter_key, limit=5)
+            if h_contacts:
+                return " ".join(combined_text)[:5000], str(h_contacts[0]["email"]), f"https://hunter.io/search/{domain}"
+        except Exception:  # noqa: BLE001
+            pass
     return " ".join(combined_text)[:5000], "", base_url
 
 
@@ -355,6 +375,20 @@ def cmd_run(max_new: int, max_send: int, dry_run: bool) -> int:
                         and sent_this_run < max_send
                         and sent_today < daily_send_limit
                     ):
+                        # Pre-send Hunter.io verification when configured
+                        hunter_key = os.environ.get("HUNTER_API_KEY", "").strip()
+                        if hunter_key:
+                            try:
+                                ver = hunter_verify_email(verified_email, api_key=hunter_key)
+                                if not ver["safe_to_send"]:
+                                    conn.execute(
+                                        "UPDATE prospects SET status = 'UNVERIFIED_EMAIL', notes = ?, updated_at = ? WHERE website = ?",
+                                        (f"Hunter verify: {ver['status']} (score {ver['score']})", tr.utc_now_iso(), site_url),
+                                    )
+                                    conn.commit()
+                                    continue
+                            except Exception as exc:  # noqa: BLE001
+                                errors.append(f"Hunter verify error ({verified_email}): {exc}")
                         try:
                             send_with_brochure(cfg, verified_email, subject, body, brochure_bytes)
                             now_iso = tr.utc_now_iso()

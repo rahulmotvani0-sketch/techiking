@@ -709,6 +709,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    ma.load_dotenv()
     threading.Thread(target=scheduler_loop, daemon=True).start()
     host = "127.0.0.1"
     port = int(os.environ.get("PORT", "8787"))

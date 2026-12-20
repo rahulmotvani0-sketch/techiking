@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
@@ -13,6 +14,7 @@ from typing import Protocol
 from urllib.parse import urlsplit
 
 from .network_policy import UnsafeUrlError, validate_public_url
+from .serper_hunter import hunter_domain_search, serper_search_domains
 
 EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
 BAD_EMAIL_PREFIXES = (
@@ -76,6 +78,23 @@ class GithubCandidateSource:
         bounded_limit = max(0, min(limit, 20))
         if bounded_limit == 0:
             return []
+        serper_key = os.environ.get("SERPER_API_KEY", "").strip()
+        if serper_key:
+            b2b_query = query.replace("type:org", "").strip()
+            if "partner" not in b2b_query.lower():
+                b2b_query = f"{b2b_query} managed services partner program -india"
+            try:
+                hits = serper_search_domains(b2b_query, api_key=serper_key, limit=bounded_limit)
+                safe_urls: list[str] = []
+                for hit in hits:
+                    try:
+                        safe_urls.append(validate_public_url(hit["url"], resolve_dns=True))
+                    except UnsafeUrlError:
+                        continue
+                if safe_urls:
+                    return safe_urls
+            except Exception:  # noqa: BLE001
+                pass
         encoded = urllib.parse.urlencode({"q": query, "per_page": str(min(bounded_limit * 2, 20))})
         search_url = validate_public_url(
             f"https://api.github.com/search/users?{encoded}", resolve_dns=True
@@ -161,6 +180,16 @@ class OfficialSiteFetcher:
             # Keep gathering partner-program evidence even after finding an email
             if selected_email and len(combined) >= 4:
                 break
+        if not selected_email:
+            hunter_key = os.environ.get("HUNTER_API_KEY", "").strip()
+            if hunter_key:
+                try:
+                    h_contacts = hunter_domain_search(domain, api_key=hunter_key, limit=5)
+                    if h_contacts:
+                        selected_email = str(h_contacts[0]["email"])
+                        selected_route = f"https://hunter.io/search/{domain}"
+                except Exception:  # noqa: BLE001
+                    pass
         text = " ".join(part for part in combined if part)[:5000]
         return WebEvidence(
             website_url=safe_base,
