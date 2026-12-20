@@ -10,6 +10,7 @@ tools/zoho-omniroute/tracker_v2.db
 tools/zoho-omniroute/master_tracker.csv
 tools/zoho-omniroute/master_tracker_v2.csv
 tools/zoho-omniroute/*.xlsx
+tools/zoho-omniroute/leads_export.csv
 tools/zoho-omniroute/drafts_v2/
 __pycache__/
 *.pyc

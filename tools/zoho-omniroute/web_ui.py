@@ -24,6 +24,8 @@ from app.db.connection import open_database  # noqa: E402
 from app.db.migrations import apply_migrations  # noqa: E402
 from app.db.repositories import OutreachRepository  # noqa: E402
 from app.export_xlsx import export_tracker_xlsx  # noqa: E402
+from export_leads import build_sequencer_csv  # noqa: E402
+from preflight import run_preflight  # noqa: E402
 from app.maintenance.health import read_health  # noqa: E402
 from app.use_cases.message_commands import MessageCommandError, MessageCommandService  # noqa: E402
 import mail_assistant as ma  # noqa: E402
@@ -148,6 +150,7 @@ HTML_PAGE = """<!doctype html>
         <button class="btn-ghost" type="button" onclick="runAutomation(true)">Run Dry-Run</button>
         <button id="toggleBtn" class="btn-ghost" type="button" onclick="toggleScheduler()">Toggle Hourly</button>
         <a href="/api/export-xlsx" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px;">Export .xlsx</a>
+        <a href="/api/export-csv" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px;">Export CSV</a>
         <button id="resumeBtn" class="btn-warn" type="button" style="display:none;" onclick="resumeSends()">Resume Sends</button>
       </div>
     </div>
@@ -443,6 +446,29 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+            return
+
+        if self.path == "/api/preflight":
+            try:
+                self._json(200, run_preflight(check_smtp_login=False))
+            except Exception as exc:  # noqa: BLE001
+                self._json(500, {"error": str(exc)})
+            return
+
+        if self.path == "/api/export-csv":
+            try:
+                normalized_config = load_config()
+                csv_text, _ = build_sequencer_csv(normalized_config.db_path)
+                raw = csv_text.encode("utf-8")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="techiking_leads.csv"')
+                self._security_headers()
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            except Exception as exc:  # noqa: BLE001
+                self._json(500, {"error": str(exc)})
             return
 
         if self.path == "/api/export-xlsx":
