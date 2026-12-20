@@ -85,13 +85,13 @@ class GithubCandidateSource:
         if serper_key:
             b2b_query = query.replace("type:org", "").strip()
             if "partner" not in b2b_query.lower():
-                b2b_query = f"{b2b_query} managed services partner program -india"
+                b2b_query = f"{b2b_query} partner program -india"
             try:
                 hits = serper_search_domains(b2b_query, api_key=serper_key, limit=bounded_limit)
                 safe_urls: list[str] = []
                 for hit in hits:
                     try:
-                        safe_urls.append(validate_public_url(hit["url"], resolve_dns=True))
+                        safe_urls.append(validate_public_url(hit["url"], resolve_dns=False))
                     except UnsafeUrlError:
                         continue
                 if safe_urls:
