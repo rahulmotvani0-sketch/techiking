@@ -53,8 +53,7 @@ print("Queued dry-run job:", job_id)
 elif [[ "${MODE}" == "--live" ]]; then
   echo ""
   if ! grep -q '^LIVE_SEND_ENABLED=true' "${ENV_FILE}"; then
-    echo "[SAFE MODE] LIVE_SEND_ENABLED is not 'true' in tools/zoho-omniroute/.env."
-    echo "Running v2 worker in dry-run mode. Set LIVE_SEND_ENABLED=true and DRY_RUN=false to send live."
+    echo "[SAFE MODE] LIVE_SEND_ENABLED is not 'true' — prospects & drafts WILL be saved, NO emails sent."
   fi
   echo "=== Queueing v2 Durable Worker (Background) ==="
   python3 -c '
@@ -63,9 +62,9 @@ sys.path.insert(0, "'"${STUDIO_DIR}"'")
 import mail_assistant as ma
 ma.load_dotenv()
 import web_ui
-dry = "LIVE_SEND_ENABLED=true" not in open("'"${ENV_FILE}"'").read()
-job_id = web_ui.enqueue_automation_job(max_new=4, max_send=0 if dry else 3, dry_run=dry)
-print("Queued job:", job_id, "dry_run:", dry)
+live = "LIVE_SEND_ENABLED=true" in open("'"${ENV_FILE}"'").read()
+job_id = web_ui.enqueue_automation_job(max_new=6, max_send=3 if live else 0, dry_run=False)
+print("Queued job:", job_id, "persist=True live_send:", live)
 '
   nohup python3 "${STUDIO_DIR}/worker_cli.py" --once > "${STUDIO_DIR}/worker.log" 2>&1 &
   echo "Worker running in background (log: tools/zoho-omniroute/worker.log)"

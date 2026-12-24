@@ -149,7 +149,7 @@ class OfficialSiteFetcher:
     def fetch(self, base_url: str) -> WebEvidence:
         """Fetch a small fixed set of pages with redirect validation."""
 
-        safe_base = validate_public_url(base_url, resolve_dns=True)
+        safe_base = validate_public_url(base_url, resolve_dns=False)
         domain = canonical_domain(safe_base)
         combined: list[str] = []
         selected_email = ""
@@ -206,11 +206,11 @@ class OfficialSiteFetcher:
     def _fetch_text(url: str) -> str:
         class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
-                validate_public_url(newurl, resolve_dns=True)
+                validate_public_url(newurl, resolve_dns=False)
                 return super().redirect_request(req, fp, code, msg, headers, newurl)
 
         request = urllib.request.Request(
-            validate_public_url(url, resolve_dns=True),
+            validate_public_url(url, resolve_dns=False),
             headers={"User-Agent": "techiking-prospect-research", "Accept": "text/html,application/xhtml+xml"},
         )
         opener = urllib.request.build_opener(SafeRedirectHandler())
