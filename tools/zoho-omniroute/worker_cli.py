@@ -119,8 +119,8 @@ def main() -> int:
             dry_run_value = payload.get("dry_run", True)
             if type(dry_run_value) is not bool:
                 raise ValueError("dry_run job field must be boolean")
-            if not dry_run_value and (not config.live_send_enabled or config.dry_run):
-                raise RuntimeError("non-dry prospecting is disabled by safe configuration")
+            if not dry_run_value and config.dry_run:
+                raise RuntimeError("non-dry prospecting is disabled while DRY_RUN=true")
             max_new_value = payload.get("max_new", 4)
             if type(max_new_value) is not int or not 0 <= max_new_value <= 100:
                 raise ValueError("max_new must be an integer from 0 to 100")
