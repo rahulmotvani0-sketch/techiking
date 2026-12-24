@@ -438,6 +438,25 @@ class Handler(BaseHTTPRequestHandler):
         return value
 
     def do_GET(self) -> None:  # noqa: N802
+        if self.path in ("/healthz", "/v1/health"):
+            self._json(200, {"status": "ok", "service": "techiking-studio"})
+            return
+
+        if self.path == "/readyz":
+            try:
+                normalized_config = load_config()
+                conn = open_database(normalized_config.db_path)
+                try:
+                    conn.execute("SELECT 1").fetchone()
+                finally:
+                    conn.close()
+                brochure_ok = normalized_config.brochure_path.exists()
+                code = 200 if brochure_ok else 503
+                self._json(code, {"status": "ready" if brochure_ok else "degraded", "brochure_ok": brochure_ok})
+            except Exception as exc:  # noqa: BLE001
+                self._json(503, {"status": "not_ready", "error": exc.__class__.__name__})
+            return
+
         if self.path == "/":
             raw = HTML_PAGE.encode("utf-8")
             self.send_response(HTTPStatus.OK)
@@ -711,7 +730,7 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     ma.load_dotenv()
     threading.Thread(target=scheduler_loop, daemon=True).start()
-    host = "127.0.0.1"
+    host = os.environ.get("BIND_HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8787"))
     server = ThreadingHTTPServer((host, port), Handler)
     print(f"Techiking Local Mail + Automation Studio running at http://{host}:{port}")

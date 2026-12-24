@@ -1,0 +1,15 @@
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.csv
+*.xlsx
+*.log
+history.json
+drafts/
+drafts_v2/
+__pycache__/
+*.pyc
+tests/
+.git/

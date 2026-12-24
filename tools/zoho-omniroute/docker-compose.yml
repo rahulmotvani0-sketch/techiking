@@ -1,0 +1,39 @@
+services:
+  studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: techiking-studio:1.0.0
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      BIND_HOST: "0.0.0.0"
+      PORT: "8787"
+      TECHIKING_DATA_DIR: "/data"
+      TECHIKING_DB_PATH: "/data/tracker_v2.db"
+      TECHIKING_CSV_PATH: "/data/master_tracker_v2.csv"
+      TECHIKING_BROCHURE_PATH: "/assets/AL Technovations Brochure.pdf"
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - studio_data:/data
+      - ../../AL Technovations Brochure.pdf:/assets/AL Technovations Brochure.pdf:ro
+      - ./config:/app/tools/zoho-omniroute/config:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  studio_data:
